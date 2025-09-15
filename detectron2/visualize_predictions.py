@@ -1,6 +1,7 @@
 import click
 import cv2
 import os
+import torch
 
 from utils import get_labelme_dataset_function
 
@@ -15,13 +16,13 @@ from detectron2.config import get_cfg
 @click.argument('directory', nargs=1)
 @click.option('--weights', default="model_final.pth", help='Path to the model to use')
 def main(directory, weights):
-    class_labels = ["ship"]
-    dataset_name = "ship_dataset"
+    class_labels = ["page"]
+    dataset_name = "page_dataset"
 
     dataset_function = get_labelme_dataset_function(directory, class_labels)
-    MetadataCatalog.get("ship_dataset").thing_classes = class_labels
-    DatasetCatalog.register("ship_dataset", dataset_function)
-    metadata = MetadataCatalog.get("ship_dataset")
+    MetadataCatalog.get("page_dataset").thing_classes = class_labels
+    DatasetCatalog.register("page_dataset", dataset_function)
+    metadata = MetadataCatalog.get("page_dataset")
 
     cfg = get_cfg()
     cfg.merge_from_file(model_zoo.get_config_file(
@@ -29,6 +30,9 @@ def main(directory, weights):
     # Rotated bbox specific config in the same directory as this file
     cfg.merge_from_file(os.path.join(os.path.dirname(
         os.path.abspath(__file__)), "rotated_bbox_config.yaml"))
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is required for visualization but not available. Please run on a CUDA-enabled system.")
+    cfg.MODEL.DEVICE = "cuda:0"
     cfg.DATASETS.TRAIN = (dataset_name,)
     cfg.DATASETS.TEST = (dataset_name,)
     cfg.MODEL.ROI_HEADS.NUM_CLASSES = len(class_labels)

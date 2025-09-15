@@ -87,6 +87,7 @@ def train_detectron(flags):
     # Rotated bbox specific config in the same directory as this file
     cfg.merge_from_file(os.path.join(os.path.dirname(
         os.path.abspath(__file__)), "rotated_bbox_config.yaml"))
+    cfg.MODEL.DEVICE = "cuda"
     cfg.DATASETS.TRAIN = (dataset_name,)
     cfg.DATASETS.TEST = (dataset_name,)
     # Directory where the checkpoints are saved, "." is the current working dir
@@ -101,8 +102,10 @@ def train_detectron(flags):
 
 @click.command()
 @click.argument('directory', nargs=1)
-@click.option('--num-gpus', default=0, help='Number of GPUs to use, default none')
+@click.option('--num-gpus', default=1, help='Number of GPUs to use (CUDA only).')
 def main(**flags):
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is required but not available. Please run on a CUDA-enabled system.")
     launch(
         train_detectron,
         flags["num_gpus"],

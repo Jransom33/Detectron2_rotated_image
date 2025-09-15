@@ -20,10 +20,9 @@ def load_config(model_path, minimum_confidence):
 class OrientedBoundingBoxDetector(object):
     def __init__(self, model, image_width, image_height, fx, fy, depth_scale, minimum_confidence=0.9, depth_box_scale=0.5):
         self.cfg = load_config(model, minimum_confidence)
-        if (torch.cuda.is_available()):
-            self.cfg.MODEL.DEVICE = "cuda:0"
-        else:
-            self.cfg.MODEL.DEVICE = "cpu"
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA is required but not available. Please run on a CUDA-enabled system.")
+        self.cfg.MODEL.DEVICE = "cuda:0"
         self.predictor = DefaultPredictor(self.cfg)
         self.image_width = image_width
         self.image_height = image_height

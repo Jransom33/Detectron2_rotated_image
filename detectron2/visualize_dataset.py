@@ -9,8 +9,8 @@ import os
 @click.command()
 @click.argument("directory", nargs=1)
 def main(directory):
-    class_labels = ["ship"]
-    dataset_name = "ship_dataset"
+    class_labels = ["page"]
+    dataset_name = "page_dataset"
     dataset_function = get_labelme_dataset_function(directory, class_labels)
     MetadataCatalog.get(dataset_name).thing_classes = class_labels
     DatasetCatalog.register(dataset_name, dataset_function)

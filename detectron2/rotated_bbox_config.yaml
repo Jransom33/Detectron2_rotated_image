@@ -1,28 +1,43 @@
 DATALOADER:
   NUM_WORKERS: 1
+  
 MODEL:
+  DEVICE: "cuda"
   ROI_HEADS:
     NAME: "RROIHeads"
-    BATCH_SIZE_PER_IMAGE: 128
+    BATCH_SIZE_PER_IMAGE: 256  # Increased for better training
+    SCORE_THRESH_TEST: 0.5     # Detection confidence threshold
   ROI_BOX_HEAD:
     POOLER_TYPE: "ROIAlignRotated"
-    BBOX_REG_WEIGHTS: (1,1,1,1,1) #Another option to try: (10.0, 10.0, 5.0, 5.0, 10.0) 
+    BBOX_REG_WEIGHTS: (1,1,1,1,1) # Good for page detection
   PROPOSAL_GENERATOR:
     NAME: "RRPN"
   RPN:
     HEAD_NAME: "StandardRPNHead"
-    BBOX_REG_WEIGHTS: (1,1,1,1,1) #Another option to try: (10, 10, 5, 5, 1)
+    BBOX_REG_WEIGHTS: (1,1,1,1,1) 
+    PRE_NMS_TOPK_TRAIN: 2000   # Increase proposals for better recall
+    PRE_NMS_TOPK_TEST: 1000
+    POST_NMS_TOPK_TRAIN: 1000
+    POST_NMS_TOPK_TEST: 1000
+    NMS_THRESH: 0.7
   ANCHOR_GENERATOR:
     NAME: "RotatedAnchorGenerator"
-    ANGLES: [[-90,-60,-30,0,30,60,90]]
-    
+    ANGLES: [[-90,-60,-30,0,30,60,90]]  # Good for pages at various orientations
+    ASPECT_RATIOS: [[0.5, 1.0, 2.0]]   # Common page aspect ratios
 
 SOLVER:
-  BASE_LR: 0.005
-  CHECKPOINT_PERIOD: 10
-  IMS_PER_BATCH: 1
-  MAX_ITER: 1000
-  STEPS: []
+  BASE_LR: 0.001                # Reduced learning rate for stability
+  GAMMA: 0.1                    # Learning rate decay factor
+  CHECKPOINT_PERIOD: 50         # Save checkpoints more frequently
+  IMS_PER_BATCH: 1              # Keep at 1 for CPU training
+  MAX_ITER: 2000                # Increased iterations for better convergence
+  STEPS: [1000, 1500]           # Learning rate decay schedule
+  WARMUP_ITERS: 100             # Warm up learning rate
+  WEIGHT_DECAY: 0.0001          # Regularization
+
 TEST:
+  EVAL_PERIOD: 100              # Evaluate on validation set every 100 iterations
   AUG:
     ENABLED: false
+
+# Evaluation during training is configured via TEST.EVAL_PERIOD
